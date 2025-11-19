@@ -33,7 +33,11 @@ const DeveloperInfoScreen = ({ onBack }) => {
           </View>
 
           <Text style={styles.developerName}>Miguel Lourence Balansag</Text>
-          <Text style={styles.developerTitle}>BSIT 3 - BLOCK 1 </Text>
+          <Text style={styles.developerTitle}>Submitted by: </Text>
+
+          <View style={styles.divider} />
+          <Text style={styles.developerName}>Jay Ian Camelotes</Text>
+          <Text style={styles.developerTitle}>Submitted to: </Text>
 
           <View style={styles.divider} />
 
@@ -57,7 +61,7 @@ const DeveloperInfoScreen = ({ onBack }) => {
             </View>
 
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>📍 Location:</Text>
+              <Text style={styles.infoLabel}>📍 Address:</Text>
               <Text style={styles.infoValue}>San Miguel, Bohol, Philippines</Text>
             </View>
 
@@ -103,7 +107,7 @@ const DeveloperInfoScreen = ({ onBack }) => {
           <View style={styles.infoSection}>
             <Text style={styles.sectionTitle}>Bio</Text>
             <Text style={styles.aboutText}>
-I am both dumber and smarter than you think. Never estimate me.
+             A 3rd year college student, studying at Trinidad Municipal College. A average student who just want to chill and relax but end up being stress. Just lazy doing things..... 
             </Text>
           </View>
         </View>
