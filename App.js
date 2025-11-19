@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { StatusBar } from "expo-status-bar";
 import { StyleSheet, View, ActivityIndicator, Alert } from "react-native";
 import { initDatabase, registerUser, loginUser } from "./database";
 import LoginScreen from "./LoginScreen";
@@ -7,6 +6,8 @@ import RegisterScreen from "./RegisterScreen";
 import HomeScreen from "./HomeScreen";
 import ChatListScreen from "./ChatListScreen";
 import ChatScreen from "./ChatScreen";
+import DeveloperInfoScreen from "./DeveloperInfoScreen";
+import { StatusBar } from "expo-status-bar";
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -33,14 +34,15 @@ export default function App() {
 
     if (result.success) {
       setCurrentUser(result.user);
+      setCurrentScreen("home");
       Alert.alert("Success", "Login successful!");
     } else {
       Alert.alert("Login Failed", result.error);
     }
   };
 
-  const handleRegister = async (username, email, password) => {
-    const result = await registerUser(username, email, password);
+  const handleRegister = async (username, email, password, avatar) => {
+    const result = await registerUser(username, email, password, avatar);
 
     if (result.success) {
       Alert.alert("Success", "Registration successful! Please login.", [
@@ -70,6 +72,10 @@ export default function App() {
     setCurrentScreen("chatList");
   };
 
+  const handleOpenDeveloperInfo = () => {
+    setCurrentScreen("developerInfo");
+  };
+
   const handleSelectChatUser = (user) => {
     setSelectedChatUser(user);
     setCurrentScreen("chat");
@@ -94,6 +100,15 @@ export default function App() {
   }
 
   if (currentUser) {
+    if (currentScreen === "developerInfo") {
+      return (
+        <>
+          <DeveloperInfoScreen onBack={handleBackToHome} />
+          <StatusBar style="auto" />
+        </>
+      );
+    }
+
     if (currentScreen === "chat" && selectedChatUser) {
       return (
         <>
@@ -126,6 +141,7 @@ export default function App() {
           user={currentUser}
           onLogout={handleLogout}
           onOpenChat={handleOpenChat}
+          onOpenDeveloperInfo={handleOpenDeveloperInfo}
         />
         <StatusBar style="auto" />
       </>

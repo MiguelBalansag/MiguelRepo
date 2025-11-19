@@ -9,6 +9,7 @@ import {
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
+  Image,
 } from "react-native";
 import { getMessages, sendMessage, markMessagesAsRead } from "./database";
 
@@ -106,11 +107,23 @@ const ChatScreen = ({ currentUser, selectedUser, onBack }) => {
           <TouchableOpacity onPress={onBack} style={styles.backButton}>
             <Text style={styles.backText}>‹</Text>
           </TouchableOpacity>
+          
+          {/* Avatar with profile pic */}
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {selectedUser.username.charAt(0).toUpperCase()}
-            </Text>
+            {selectedUser.profile_pic ? (
+              <Image 
+                source={{ uri: selectedUser.profile_pic }} 
+                style={styles.avatarImage} 
+              />
+            ) : (
+              <View style={styles.avatarPlaceholder}>
+                <Text style={styles.avatarText}>
+                  {selectedUser.username.charAt(0).toUpperCase()}
+                </Text>
+              </View>
+            )}
           </View>
+          
           <Text style={styles.headerTitle}>{selectedUser.username}</Text>
         </View>
 
@@ -172,7 +185,7 @@ const styles = StyleSheet.create({
     backgroundColor: "blue",
     borderBottomWidth: 1,
     borderBottomColor: "#e0e0e0",
-    marginBottom: 10, // adds spacing below header
+    marginBottom: 10,
   },
   backButton: {
     marginRight: 10,
@@ -190,6 +203,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 10,
+    overflow: "hidden",
+  },
+  avatarPlaceholder: {
+    width: "100%",
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#007AFF",
+  },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "cover",
   },
   avatarText: {
     color: "white",
@@ -205,7 +231,7 @@ const styles = StyleSheet.create({
   messagesContainer: {
     padding: 15,
     flexGrow: 1,
-    paddingTop: 25, // moves message list lower
+    paddingTop: 25,
   },
   messageContainer: {
     marginBottom: 15,
@@ -254,7 +280,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingTop: 120, // pushes empty message text lower
+    paddingTop: 120,
   },
   emptyText: {
     fontSize: 16,
@@ -268,7 +294,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "#e0e0e0",
     alignItems: "center",
-    marginTop: 10, // moves input area slightly lower
+    marginTop: 10,
   },
   input: {
     flex: 1,

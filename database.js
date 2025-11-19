@@ -11,7 +11,7 @@ bcrypt.setRandomFallback((len) => {
 
 export const initDatabase = async () => {
   try {
-    db = await SQLite.openDatabaseAsync("auth.db");
+    db = await SQLite.openDatabaseAsync("Miguel.db");
 
     await db.execAsync(`
       CREATE TABLE IF NOT EXISTS users (
@@ -19,6 +19,7 @@ export const initDatabase = async () => {
         username TEXT UNIQUE NOT NULL,
         email TEXT UNIQUE NOT NULL,
         password TEXT NOT NULL,
+        profile_pic TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
 
@@ -34,6 +35,19 @@ export const initDatabase = async () => {
       );
     `);
 
+    // Migration: Add profile_pic column if it doesn't exist
+    try {
+      await db.execAsync(`
+        ALTER TABLE users ADD COLUMN profile_pic TEXT;
+      `);
+      console.log("Migration: Added profile_pic column");
+    } catch (migrationError) {
+      // Column already exists, ignore error
+      if (!migrationError.message.includes("duplicate column name")) {
+        console.log("Profile_pic column already exists or migration not needed");
+      }
+    }
+
     console.log("Database initialized successfully");
   } catch (error) {
     console.error("Error initializing database:", error);
@@ -41,15 +55,15 @@ export const initDatabase = async () => {
   }
 };
 
-export const registerUser = async (username, email, password) => {
+export const registerUser = async (username, email, password, profilePic = null) => {
   try {
     const passwordStr = String(password);
     const salt = bcrypt.genSaltSync(10);
     const hashedPassword = bcrypt.hashSync(passwordStr, salt);
 
     const result = await db.runAsync(
-      "INSERT INTO users (username, email, password) VALUES (?, ?, ?)",
-      [username, email, hashedPassword]
+      "INSERT INTO users (username, email, password, profile_pic) VALUES (?, ?, ?, ?)",
+      [username, email, hashedPassword, profilePic]
     );
 
     return { success: true, userId: result.lastInsertRowId };
@@ -73,7 +87,6 @@ export const loginUser = async (username, password) => {
       return { success: false, error: "Invalid username or password" };
     }
 
-    // Ensure password is a string and compare
     const passwordStr = String(password);
     const passwordMatch = bcrypt.compareSync(passwordStr, user.password);
 
@@ -87,6 +100,7 @@ export const loginUser = async (username, password) => {
         id: user.id,
         username: user.username,
         email: user.email,
+        profile_pic: user.profile_pic,
       },
     };
   } catch (error) {
@@ -98,7 +112,7 @@ export const loginUser = async (username, password) => {
 export const getAllUsers = async () => {
   try {
     const users = await db.getAllAsync(
-      "SELECT id, username, email, created_at FROM users"
+      "SELECT id, username, email, profile_pic, created_at FROM users"
     );
     return users;
   } catch (error) {
@@ -107,13 +121,10 @@ export const getAllUsers = async () => {
   }
 };
 
-// Chat Functions
-
-// Get all users except current user (for chat list)
 export const getChatUsers = async (currentUserId) => {
   try {
     const users = await db.getAllAsync(
-      "SELECT id, username, email FROM users WHERE id != ?",
+      "SELECT id, username, email, profile_pic FROM users WHERE id != ?",
       [currentUserId]
     );
     return users;
@@ -123,7 +134,19 @@ export const getChatUsers = async (currentUserId) => {
   }
 };
 
-// Send a message
+export const updateUserProfilePic = async (userId, profilePic) => {
+  try {
+    await db.runAsync(
+      "UPDATE users SET profile_pic = ? WHERE id = ?",
+      [profilePic, userId]
+    );
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating profile pic:", error);
+    return { success: false, error: error.message };
+  }
+};
+
 export const sendMessage = async (senderId, receiverId, message) => {
   try {
     const result = await db.runAsync(
@@ -137,7 +160,6 @@ export const sendMessage = async (senderId, receiverId, message) => {
   }
 };
 
-// Get messages between two users
 export const getMessages = async (userId1, userId2) => {
   try {
     const messages = await db.getAllAsync(
@@ -156,7 +178,6 @@ export const getMessages = async (userId1, userId2) => {
   }
 };
 
-// Mark messages as read
 export const markMessagesAsRead = async (senderId, receiverId) => {
   try {
     await db.runAsync(
@@ -170,7 +191,6 @@ export const markMessagesAsRead = async (senderId, receiverId) => {
   }
 };
 
-// Get unread message count
 export const getUnreadCount = async (userId) => {
   try {
     const result = await db.getFirstAsync(

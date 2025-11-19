@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
 } from "react-native";
 
 const LoginScreen = ({ onLogin, onNavigateToRegister }) => {
@@ -39,6 +40,14 @@ const LoginScreen = ({ onLogin, onNavigateToRegister }) => {
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.formContainer}>
+          <View style={styles.logoContainer}>
+            <Image
+              source={require("./assets/images/miguel.jpg")}
+              style={styles.ddeveloperImage}
+              resizeMode="cover"
+            />
+          </View>
+
           <Text style={styles.title}>Login</Text>
 
           <TextInput
@@ -82,6 +91,13 @@ const LoginScreen = ({ onLogin, onNavigateToRegister }) => {
 };
 
 const styles = StyleSheet.create({
+  ddeveloperImage: {
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    borderWidth: 4,
+    borderColor: "#007AFF",
+  },
   container: {
     flex: 1,
     backgroundColor: "#f5f5f5",
@@ -100,6 +116,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
+  },
+  logoContainer: {
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  logo: {
+    width: 120,
+    height: 120,
   },
   title: {
     fontSize: 28,

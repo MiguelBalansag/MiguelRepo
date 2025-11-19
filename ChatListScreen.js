@@ -55,30 +55,9 @@ const ChatListScreen = ({ currentUser, onSelectUser, onBack }) => {
     return true;
   };
 
-  // ✅ Capture image using camera and save to SQLite
-  const pickImage = async (userId) => {
-    const hasPermission = await requestCameraPermission();
-    if (!hasPermission) return;
-
-    const result = await ImagePicker.launchCameraAsync({
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-
-    if (!result.canceled) {
-      const imageUri = result.assets[0].uri;
-      await updateUserProfilePic(userId, imageUri);
-      if (userId === currentUser.id) {
-        setProfilePic(imageUri);
-      }
-      await loadUsers();
-    }
-  };
-
   const renderUser = ({ item }) => (
     <View style={styles.userCard}>
-      <TouchableOpacity
+      <View
         style={styles.avatar}
         onPress={() => pickImage(item.id)}
         activeOpacity={0.7}
@@ -92,7 +71,7 @@ const ChatListScreen = ({ currentUser, onSelectUser, onBack }) => {
             </Text>
           </View>
         )}
-      </TouchableOpacity>
+      </View>
 
       <TouchableOpacity
         style={styles.userInfo}
@@ -122,9 +101,8 @@ const ChatListScreen = ({ currentUser, onSelectUser, onBack }) => {
         )}
 
         {/* ✅ Profile Picture in upper right */}
-        <TouchableOpacity
+        <View
           style={styles.profileContainer}
-          onPress={() => pickImage(currentUser.id)}
           activeOpacity={0.7}
         >
           {profilePic ? (
@@ -136,7 +114,7 @@ const ChatListScreen = ({ currentUser, onSelectUser, onBack }) => {
               </Text>
             </View>
           )}
-        </TouchableOpacity>
+        </View>
       </View>
 
       {/* ✅ Chat List */}
